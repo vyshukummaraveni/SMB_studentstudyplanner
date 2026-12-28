@@ -1,0 +1,605 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Study Planner</title>
+<style>
+:root{
+ --primary:#6255e7;
+ --secondary:#9274f5;
+ --bg:#f5f6fc;
+ --card:#ffffff;
+ --text:#252442;
+ --muted:#85849a;
+ --border:#e9e8f2;
+ --green:#22b981;
+ --red:#ef626c;
+ --orange:#f5a623;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Inter,"Segoe UI",Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ transition:.3s;
+}
+body.dark{
+ --bg:#17172a;
+ --card:#24243c;
+ --text:#f4f2ff;
+ --muted:#aaa8c0;
+ --border:#383750;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:var(--card);padding:25px 16px;
+ position:fixed;inset:0 auto 0 0;z-index:5;
+ border-right:1px solid var(--border);
+ display:flex;flex-direction:column;
+}
+.logo{font-size:21px;font-weight:800;color:var(--primary);padding:5px 10px 30px}
+.logo span{color:var(--text)}
+.nav-label{font-size:11px;color:var(--muted);font-weight:700;padding:10px}
+.nav button{
+ display:flex;align-items:center;gap:12px;width:100%;
+ padding:12px;border:0;border-radius:10px;background:transparent;
+ color:var(--muted);text-align:left;margin:3px 0;transition:.2s;
+}
+.nav button:hover,.nav button.active{background:#eeeaff;color:var(--primary);font-weight:700}
+.dark .nav button:hover,.dark .nav button.active{background:#383252}
+.sidebar-bottom{margin-top:auto;padding:10px;color:var(--muted);font-size:12px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 35px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.topbar h1{font-size:25px}
+.topbar p{color:var(--muted);font-size:13px;margin-top:5px}
+.top-actions{display:flex;gap:10px;align-items:center}
+.icon-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:10px 13px}
+.primary-btn{
+ background:linear-gradient(120deg,var(--primary),var(--secondary));
+ color:white;border:0;padding:11px 17px;border-radius:9px;font-weight:600;
+}
+.primary-btn:hover{opacity:.9;transform:translateY(-1px)}
+.section{display:none;animation:fade .25s}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:17px}
+.stats{grid-template-columns:repeat(4,1fr);margin:20px 0}
+.card{background:var(--card);padding:20px;border-radius:15px;border:1px solid var(--border);box-shadow:0 3px 15px #24204408}
+.stat-card{display:flex;justify-content:space-between;align-items:center}
+.stat-card small{color:var(--muted);font-weight:600}
+.stat-card h2{font-size:27px;margin:10px 0 5px}
+.stat-icon{font-size:25px;padding:12px;border-radius:12px;background:#efedff}
+.subtext{font-size:12px;color:var(--muted)}
+.two-col{grid-template-columns:1.4fr 1fr;margin-top:18px}
+.card h3{font-size:16px;margin-bottom:15px}
+.progress-track{height:9px;background:var(--border);border-radius:10px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:10px;transition:.3s}
+.quote{background:linear-gradient(120deg,#6255e7,#a174ed);color:white;padding:23px;border-radius:15px;margin-top:18px}
+.quote p{font-size:16px;font-weight:600;line-height:1.6}
+.quote small{opacity:.8}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted)}
+.list-item{padding:13px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.list-item:last-child{border:0}
+.list-item small{color:var(--muted);display:block;margin-top:4px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
+.badge{font-size:11px;padding:5px 9px;border-radius:20px;font-weight:700;background:#eeeaff;color:var(--primary)}
+.badge.high{background:#ffe8e8;color:#df4b58}
+.badge.medium{background:#fff2dc;color:#c08016}
+.badge.low{background:#e1f8ed;color:#168c5c}
+.badge.done{background:#e1f8ed;color:#168c5c}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,textarea,select{
+ width:100%;padding:11px 12px;border:1px solid var(--border);
+ background:var(--card);color:var(--text);border-radius:9px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:85px}
+.toolbar input{max-width:260px}
+.toolbar select{max-width:180px}
+.subject-grid{grid-template-columns:repeat(3,1fr)}
+.subject-card{border-top:4px solid var(--primary)}
+.subject-card h3{margin:10px 0 6px}
+.subject-card p{color:var(--muted);font-size:13px;min-height:34px}
+.subject-card .row{margin-top:15px}
+.actions{display:flex;gap:7px}
+.small-btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:7px 10px;border-radius:7px;font-size:12px}
+.small-btn:hover{border-color:var(--primary);color:var(--primary)}
+.danger{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:var(--muted)}
+.field.full{grid-column:1/-1}
+.modal-bg{display:none;position:fixed;inset:0;background:#10102099;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);color:var(--text);width:100%;max-width:510px;max-height:90vh;overflow:auto;border-radius:16px;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head button{border:0;background:transparent;color:var(--text);font-size:22px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.timer-box{text-align:center;max-width:500px;margin:20px auto;padding:35px}
+.timer-circle{
+ width:235px;height:235px;border-radius:50%;border:10px solid #e8e3ff;
+ margin:25px auto;display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(145deg,#f4f0ff,#fff);
+ box-shadow:0 10px 30px #6255e71c;
+}
+.timer-circle strong{font-size:47px;color:#6255e7}
+.timer-circle small{color:#8a82ae}
+.timer-options{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.timer-options button{padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+.timer-options button.active{background:var(--primary);color:white}
+.timer-buttons{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.chart{height:190px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:15px 5px 0}
+.bar-group{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;flex:1}
+.bar{width:min(30px,80%);border-radius:6px 6px 0 0;background:linear-gradient(0deg,#6255e7,#a38df8);min-height:3px;transition:.3s}
+.bar-group small{font-size:11px;color:var(--muted)}
+.goal-line{margin:18px 0}
+.note-card{white-space:pre-wrap}
+.setting-row{padding:18px 0;border-bottom:1px solid var(--border)}
+.toggle{width:45px;height:24px;appearance:none;background:#ccc;border-radius:20px;position:relative;cursor:pointer}
+.toggle:checked{background:var(--primary)}
+.toggle:after{content:"";width:18px;height:18px;position:absolute;top:3px;left:3px;background:white;border-radius:50%;transition:.2s}
+.toggle:checked:after{left:24px}
+.mobile-menu{display:none}
+@media(max-width:1050px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .subject-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+ .sidebar{transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin:0;width:100%;padding:18px}
+ .mobile-menu{display:inline-block}
+ .topbar h1{font-size:20px}
+ .two-col{grid-template-columns:1fr}
+ .stats{gap:10px}
+ .stat-card{padding:13px}
+ .stat-card h2{font-size:22px}
+ .stat-icon{font-size:18px;padding:8px}
+ .subject-grid{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .toolbar input,.toolbar select{max-width:none;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <div class="logo">📚 Study<span>Planner</span></div>
+ <div class="nav-label">MENU</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">🏠 Dashboard</button>
+  <button data-page="schedule">📅 Study Schedule</button>
+  <button data-page="subjects">📘 My Subjects</button>
+  <button data-page="tasks">✅ Tasks</button>
+  <button data-page="timer">⏱️ Pomodoro Timer</button>
+  <button data-page="progress">📊 Progress Tracker</button>
+  <button data-page="notes">📝 Notes</button>
+  <button data-page="settings">⚙️ Settings</button>
+ </nav>
+ <div class="sidebar-bottom">✨ Small steps every day lead to big results!</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="row" style="justify-content:flex-start">
+  <button class="icon-btn mobile-menu" onclick="toggleMenu()">☰</button>
+  <div><h1 id="pageTitle">Dashboard</h1><p id="todayText"></p></div>
+ </div>
+ <div class="top-actions">
+  <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+  <button class="primary-btn" onclick="openTask()">＋ Add Task</button>
+ </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="section active" id="dashboard">
+ <h2>Welcome back, Student! 👋</h2>
+ <p class="muted" style="margin-top:7px">Plan your day, stay focused and achieve your goals.</p>
+ <div class="grid stats">
+  <div class="card stat-card"><div><small>Total Subjects</small><h2 id="dSubjects">0</h2><span class="subtext">Your learning areas</span></div><div class="stat-icon">📚</div></div>
+  <div class="card stat-card"><div><small>Study Hours</small><h2 id="dHours">0h</h2><span class="subtext">Total recorded hours</span></div><div class="stat-icon">⏰</div></div>
+  <div class="card stat-card"><div><small>Completed Tasks</small><h2 id="dCompleted">0</h2><span class="subtext">Tasks accomplished</span></div><div class="stat-icon">✅</div></div>
+  <div class="card stat-card"><div><small>Pending Tasks</small><h2 id="dPending">0</h2><span class="subtext">Tasks to finish</span></div><div class="stat-icon">📋</div></div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <div class="row"><h3>Today's Study Progress</h3><strong id="dailyPercent">0%</strong></div>
+   <div class="progress-track"><div class="progress-fill" id="dailyBar" style="width:0%"></div></div>
+   <p class="muted" id="dailyMessage">Start studying to make progress!</p>
+   <div style="margin-top:22px"><h3>Today's Upcoming Sessions</h3><div id="upcomingList"></div></div>
+  </div>
+  <div class="card">
+   <h3>Weekly Study Overview</h3>
+   <div class="chart" id="weeklyChart"></div>
+   <div class="row" style="margin-top:12px"><span class="muted">Total study time</span><strong id="weeklyTotal">0h</strong></div>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card"><h3>Upcoming Tasks</h3><div id="dashboardTasks"></div></div>
+  <div class="card"><h3>Daily Goals</h3>
+   <div class="goal-line"><div class="row"><span>📖 Study hours</span><strong id="goalHoursText">0 / 3 hrs</strong></div><div class="progress-track"><div class="progress-fill" id="goalHoursBar"></div></div></div>
+   <div class="goal-line"><div class="row"><span>✅ Completed tasks</span><strong id="goalTasksText">0 / 3</strong></div><div class="progress-track"><div class="progress-fill" id="goalTasksBar"></div></div></div>
+   <p class="muted" id="goalMessage"></p>
+  </div>
+ </div>
+ <div class="quote"><p id="quoteText">"Success is the sum of small efforts repeated every day."</p><small>— Daily Motivation ✨</small></div>
+</section>
+
+<!-- SCHEDULE -->
+<section class="section" id="schedule">
+ <div class="row" style="margin-bottom:17px"><div><h2>Study Schedule</h2><p class="muted">Organize your study sessions.</p></div><button class="primary-btn" onclick="openSchedule()">＋ Add Session</button></div>
+ <div class="toolbar"><input type="date" id="scheduleDate" onchange="renderSchedule()"><select id="scheduleView" onchange="renderSchedule()"><option value="day">Selected day</option><option value="week">This week</option><option value="all">All sessions</option></select></div>
+ <div class="card" id="scheduleList"></div>
+</section>
+
+<!-- SUBJECTS -->
+<section class="section" id="subjects">
+ <div class="row" style="margin-bottom:17px"><div><h2>My Subjects</h2><p class="muted">Manage your learning subjects.</p></div><button class="primary-btn" onclick="openSubject()">＋ Add Subject</button></div>
+ <div class="toolbar"><input id="subjectSearch" placeholder="🔍 Search subjects..." oninput="renderSubjects()"></div>
+ <div class="grid subject-grid" id="subjectList"></div>
+</section>
+
+<!-- TASKS -->
+<section class="section" id="tasks">
+ <div class="row" style="margin-bottom:17px"><div><h2>Task Management</h2><p class="muted">Stay on top of assignments and deadlines.</p></div><button class="primary-btn" onclick="openTask()">＋ Add Task</button></div>
+ <div class="toolbar">
+  <input id="taskSearch" placeholder="🔍 Search tasks..." oninput="renderTasks()">
+  <select id="priorityFilter" onchange="renderTasks()"><option value="all">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+  <select id="statusFilter" onchange="renderTasks()"><option value="all">All status</option><option value="pending">Pending</option><option value="completed">Completed</option></select>
+ </div>
+ <div class="grid two-col">
+  <div class="card"><h3>📌 Pending Tasks</h3><div id="pendingList"></div></div>
+  <div class="card"><h3>🎉 Completed Tasks</h3><div id="completedList"></div><button class="small-btn danger" style="margin-top:12px" onclick="clearCompleted()">Clear all completed</button></div>
+ </div>
+</section>
+
+<!-- TIMER -->
+<section class="section" id="timer">
+ <div class="card timer-box">
+  <h2>Pomodoro Focus Timer 🍅</h2>
+  <p class="muted" style="margin-top:8px">Focus on one task at a time. You've got this!</p>
+  <div class="timer-options">
+   <button class="active" onclick="setTimer(25,'Study',this)">Study 25 min</button>
+   <button onclick="setTimer(5,'Short Break',this)">Short Break 5 min</button>
+   <button onclick="setTimer(15,'Long Break',this)">Long Break 15 min</button>
+  </div>
+  <div class="timer-circle"><strong id="timerDisplay">25:00</strong><small id="timerMode">Study Session</small></div>
+  <p class="muted" id="timerStatus">Ready to focus?</p>
+  <div class="timer-buttons">
+   <button class="primary-btn" id="timerStart" onclick="startTimer()">▶ Start</button>
+   <button class="icon-btn" onclick="pauseTimer()">⏸ Pause</button>
+   <button class="icon-btn" onclick="resetTimer()">↻ Reset</button>
+  </div>
+  <p class="muted" style="margin-top:20px;font-size:12px">Completed focus sessions: <strong id="focusCount">0</strong></p>
+ </div>
+</section>
+
+<!-- PROGRESS -->
+<section class="section" id="progress">
+ <h2>Progress Tracker 📊</h2><p class="muted" style="margin:7px 0 20px">Review your learning achievements.</p>
+ <div class="grid stats">
+  <div class="card"><small class="muted">Total Study Hours</small><h2 id="pHours">0h</h2></div>
+  <div class="card"><small class="muted">Tasks Completed</small><h2 id="pTasks">0</h2></div>
+  <div class="card"><small class="muted">Total Subjects</small><h2 id="pSubjects">0</h2></div>
+  <div class="card"><small class="muted">Today's Progress</small><h2 id="pToday">0%</h2></div>
+ </div>
+ <div class="grid two-col">
+  <div class="card"><h3>Weekly Study Hours</h3><div class="chart" id="progressChart"></div></div>
+  <div class="card"><h3>Task Completion</h3><div style="text-align:center;padding:25px"><h1 id="taskPercent" style="font-size:45px;color:var(--primary)">0%</h1><p class="muted">Overall completion rate</p><div class="progress-track"><div class="progress-fill" id="taskBar"></div></div><p id="taskSummary" class="muted"></p></div></div>
+ </div>
+</section>
+
+<!-- NOTES -->
+<section class="section" id="notes">
+ <div class="row" style="margin-bottom:17px"><div><h2>My Study Notes 📝</h2><p class="muted">Keep your important ideas in one place.</p></div><button class="primary-btn" onclick="openNote()">＋ Add Note</button></div>
+ <div class="grid subject-grid" id="notesList"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="section" id="settings">
+ <h2>Settings ⚙️</h2><p class="muted" style="margin:7px 0 20px">Customize your study planner.</p>
+ <div class="card">
+  <div class="setting-row row"><div><strong>Dark Mode</strong><p class="muted" style="font-size:12px;margin-top:5px">Switch between light and dark appearance.</p></div><input class="toggle" type="checkbox" id="darkToggle" onchange="toggleTheme(this.checked)"></div>
+  <div class="setting-row"><strong>Daily Study Goal (hours)</strong><input id="settingHours" type="number" min="1" max="24" style="max-width:160px;margin-top:10px"><button class="small-btn" onclick="saveGoals()" style="margin-left:8px">Save</button></div>
+  <div class="setting-row"><strong>Daily Task Goal</strong><input id="settingTasks" type="number" min="1" max="100" style="max-width:160px;margin-top:10px"><button class="small-btn" onclick="saveGoals()" style="margin-left:8px">Save</button></div>
+  <div class="setting-row"><strong>Data Management</strong><p class="muted" style="font-size:12px;margin:6px 0 12px">Your data is stored in this browser's LocalStorage.</p><button class="small-btn" onclick="exportData()">⬇ Export Data</button> <button class="small-btn danger" onclick="resetData()">Delete All Data</button></div>
+ </div>
+</section>
+</main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+ <div class="modal">
+  <div class="modal-head"><h3 id="modalTitle">Add Item</h3><button onclick="closeModal()">×</button></div>
+  <form id="modalForm" onsubmit="saveModal(event)"><div id="modalFields"></div>
+   <div class="modal-actions"><button type="button" class="icon-btn" onclick="closeModal()">Cancel</button><button class="primary-btn" type="submit">Save</button></div>
+  </form>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const dateObj=d=>new Date(d+"T00:00:00");
+const fmt=d=>dateObj(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let data={subjects:[],tasks:[],schedules:[],notes:[],logs:[],goals:{hours:3,tasks:3},dark:false,focus:0};
+try{const saved=JSON.parse(localStorage.getItem("studentPlannerData"));if(saved)data={...data,...saved,goals:{...data.goals,...(saved.goals||{})}}}catch(e){console.warn("Saved data could not be read",e)}
+function save(){localStorage.setItem("studentPlannerData",JSON.stringify(data));renderAll()}
+function hoursFor(day){return data.logs.filter(x=>x.date===day).reduce((s,x)=>s+x.hours,0)}
+function completedToday(){return data.tasks.filter(x=>x.done&&x.completedDate===today()).length}
+function totalHours(){return data.logs.reduce((s,x)=>s+x.hours,0)}
+function weekDays(){let t=dateObj(today()),day=t.getDay(),m=new Date(t);m.setDate(t.getDate()-(day===0?6:day-1));return Array.from({length:7},(_,i)=>{let d=new Date(m);d.setDate(m.getDate()+i);return d.toISOString().slice(0,10)})}
+function weeklyData(){return weekDays().map(d=>({date:d,hours:hoursFor(d)}))}
+function notify(msg){alert(msg)}
+function toggleMenu(){$("sidebar").classList.toggle("open")}
+
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function showPage(page){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("pageTitle").textContent=page==="timer"?"Pomodoro Timer":page==="progress"?"Progress Tracker":page==="subjects"?"My Subjects":page==="schedule"?"Study Schedule":page.charAt(0).toUpperCase()+page.slice(1);
+ $("sidebar").classList.remove("open");
+ renderAll();
+}
+function toggleTheme(value){
+ data.dark=typeof value==="boolean"?value:!data.dark;
+ document.body.classList.toggle("dark",data.dark);
+ $("darkToggle").checked=data.dark;
+ localStorage.setItem("studentPlannerData",JSON.stringify(data));
+}
+function openModal(title,fields,type,id){
+ $("modalTitle").textContent=title;
+ $("modalFields").innerHTML=fields;
+ $("modalForm").dataset.type=type;
+ $("modalForm").dataset.id=id||"";
+ $("modalBg").classList.add("show");
+}
+function closeModal(){$("modalBg").classList.remove("show")}
+function field(label,name,type="text",value="",required=true,extra=""){
+ return `<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${escapeHTML(value)}" ${required?"required":""} ${extra}></div>`;
+}
+function area(label,name,value=""){return `<div class="field full"><label>${label}</label><textarea name="${name}" placeholder="Write here...">${escapeHTML(value)}</textarea></div>`}
+function subjectOptions(selected=""){
+ return `<option value="">Select subject</option>`+data.subjects.map(s=>`<option value="${s.id}" ${s.id===selected?"selected":""}>${escapeHTML(s.name)}</option>`).join("");
+}
+function openTask(id=""){
+ let t=data.tasks.find(x=>x.id===id)||{};
+ openModal(id?"Edit Task":"Add New Task",
+ `<div class="form-grid">${field("Task Title","title","text",t.title||"")}
+ ${field("Deadline","deadline","date",t.deadline||today())}
+ <div class="field"><label>Priority</label><select name="priority"><option ${t.priority==="High"?"selected":""}>High</option><option ${t.priority==="Medium"||!t.priority?"selected":""}>Medium</option><option ${t.priority==="Low"?"selected":""}>Low</option></select></div>
+ <div class="field"><label>Subject</label><select name="subject">${subjectOptions(t.subject)}</select></div>
+ ${area("Description","description",t.description||"")}</div>`,"task",id);
+}
+function openSubject(id=""){
+ let s=data.subjects.find(x=>x.id===id)||{};
+ openModal(id?"Edit Subject":"Add Subject",
+ `<div class="form-grid">${field("Subject Name","name","text",s.name||"")}
+ ${field("Subject Color","color","color",s.color||"#6255e7")}
+ <div class="field"><label>Progress (%)</label><input name="progress" type="number" min="0" max="100" value="${s.progress||0}"></div>
+ ${area("Description","description",s.description||"")}</div>`,"subject",id);
+}
+function openSchedule(id=""){
+ let s=data.schedules.find(x=>x.id===id)||{};
+ openModal(id?"Edit Session":"Add Study Session",
+ `<div class="form-grid">${field("Subject / Session Title","title","text",s.title||"")}
+ ${field("Study Date","date","date",s.date||today())}
+ ${field("Start Time","start","time",s.start||"09:00")}
+ ${field("End Time","end","time",s.end||"10:00")}
+ ${field("Topic","topic","text",s.topic||"")}
+ <div class="field"><label>Subject</label><select name="subject">${subjectOptions(s.subject)}</select></div></div>`,"schedule",id);
+}
+function openNote(id=""){
+ let n=data.notes.find(x=>x.id===id)||{};
+ openModal(id?"Edit Note":"Add Study Note",
+ `<div class="form-grid">${field("Note Title","title","text",n.title||"")}
+ ${area("Your Notes","content",n.content||"")}</div>`,"note",id);
+}
+function saveModal(e){
+ e.preventDefault();
+ let f=new FormData(e.target),v=Object.fromEntries(f.entries()),type=e.target.dataset.type,id=e.target.dataset.id;
+ if(type==="task"){
+  let old=data.tasks.find(x=>x.id===id);
+  let item={id:id||uid(),...v,done:old?.done||false,completedDate:old?.completedDate||""};
+  if(old)Object.assign(old,item);else data.tasks.push(item);
+ }
+ if(type==="subject"){
+  let old=data.subjects.find(x=>x.id===id);
+  let item={id:id||uid(),...v,progress:Math.max(0,Math.min(100,Number(v.progress)||0))};
+  if(old)Object.assign(old,item);else data.subjects.push(item);
+ }
+ if(type==="schedule"){
+  if(v.end<=v.start){notify("End time must be later than start time.");return}
+  let old=data.schedules.find(x=>x.id===id);
+  let item={id:id||uid(),...v};
+  if(old)Object.assign(old,item);else data.schedules.push(item);
+ }
+ if(type==="note"){
+  let old=data.notes.find(x=>x.id===id);
+  let item={id:id||uid(),...v,updated:today()};
+  if(old)Object.assign(old,item);else data.notes.push(item);
+ }
+ closeModal();save();
+}
+function removeItem(type,id){
+ if(!confirm("Are you sure you want to delete this item?"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();
+}
+function toggleTask(id){
+ let t=data.tasks.find(x=>x.id===id);
+ t.done=!t.done;t.completedDate=t.done?today():"";
+ save();
+}
+function clearCompleted(){
+ if(!confirm("Delete all completed tasks?"))return;
+ data.tasks=data.tasks.filter(t=>!t.done);save();
+}
+function renderSubjects(){
+ let q=($("subjectSearch").value||"").toLowerCase();
+ let arr=data.subjects.filter(s=>s.name.toLowerCase().includes(q));
+ $("subjectList").innerHTML=arr.length?arr.map(s=>`<div class="card subject-card" style="border-top-color:${escapeHTML(s.color)}">
+ <div class="row"><span class="badge">📘 Subject</span><div class="actions"><button class="small-btn" onclick="openSubject('${s.id}')">✏️</button><button class="small-btn danger" onclick="removeItem('subjects','${s.id}')">🗑</button></div></div>
+ <h3>${escapeHTML(s.name)}</h3><p>${escapeHTML(s.description||"No description")}</p>
+ <div class="row"><small class="muted">Study progress</small><strong>${s.progress}%</strong></div>
+ <div class="progress-track"><div class="progress-fill" style="width:${s.progress}%"></div></div>
+ <button class="small-btn" onclick="updateProgress('${s.id}')">Update progress</button>
+ </div>`).join(""):'<div class="card empty">No subjects yet. Add your first subject!</div>';
+}
+function updateProgress(id){
+ let s=data.subjects.find(x=>x.id===id),v=prompt("Enter subject progress (0-100):",s.progress);
+ if(v===null)return;
+ if(v.trim()===""||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100){notify("Enter a number between 0 and 100.");return}
+ s.progress=Number(v);save();
+}
+function taskHTML(t){
+ let overdue=!t.done&&t.deadline&&t.deadline<today();
+ let subject=data.subjects.find(s=>s.id===t.subject);
+ return `<div class="list-item"><div style="flex:1;min-width:0"><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><strong style="${t.done?"text-decoration:line-through;opacity:.6":""}">${escapeHTML(t.title)}</strong><span class="badge ${t.priority.toLowerCase()}">${t.priority}</span>${overdue?'<span class="badge high">Overdue</span>':""}</div><small>${escapeHTML(t.description||"No description")} · ${subject?escapeHTML(subject.name):"General"} · Due: ${t.deadline?fmt(t.deadline):"Not set"}</small></div><div class="actions"><button class="small-btn" onclick="toggleTask('${t.id}')">${t.done?"↩":"✓"}</button><button class="small-btn" onclick="openTask('${t.id}')">✏️</button><button class="small-btn danger" onclick="removeItem('tasks','${t.id}')">🗑</button></div></div>`;
+}
+function renderTasks(){
+ let q=($("taskSearch").value||"").toLowerCase(),p=$("priorityFilter").value,status=$("statusFilter").value;
+ let all=data.tasks.filter(t=>(t.title+" "+t.description).toLowerCase().includes(q)&&(p==="all"||t.priority===p)&&(status==="all"||(status==="completed")===t.done));
+ let pending=all.filter(t=>!t.done),done=all.filter(t=>t.done);
+ $("pendingList").innerHTML=pending.length?pending.map(taskHTML).join(""):'<div class="empty">No pending tasks 🎉</div>';
+ $("completedList").innerHTML=done.length?done.map(taskHTML).join(""):'<div class="empty">No completed tasks yet.</div>';
+}
+function renderSchedule(){
+ let date=$("scheduleDate").value||today(),view=$("scheduleView").value;
+ let arr=data.schedules.filter(s=>view==="all"||(view==="day"?s.date===date:weekDays().includes(s.date)));
+ arr.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+ $("scheduleList").innerHTML=arr.length?arr.map(s=>`<div class="list-item"><div><strong>📚 ${escapeHTML(s.title)}</strong><small>${fmt(s.date)} · ${s.start} – ${s.end}</small><small>${escapeHTML(s.topic||"No topic")}</small></div><div class="actions"><button class="small-btn" onclick="openSchedule('${s.id}')">✏️</button><button class="small-btn danger" onclick="removeItem('schedules','${s.id}')">🗑</button></div></div>`).join(""):'<div class="empty">No study sessions found. Add a session to get started!</div>';
+}
+function renderNotes(){
+ $("notesList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="card note-card"><div class="row"><h3>${escapeHTML(n.title)}</h3><div class="actions"><button class="small-btn" onclick="openNote('${n.id}')">✏️</button><button class="small-btn danger" onclick="removeItem('notes','${n.id}')">🗑</button></div></div><p style="margin-top:12px;line-height:1.6">${escapeHTML(n.content)}</p><small class="muted">${n.updated?fmt(n.updated):""}</small></div>`).join(""):'<div class="card empty">No notes yet. Create your first study note!</div>';
+}
+function renderChart(id,arr){
+ let max=Math.max(1,...arr.map(x=>x.hours));
+ $(id).innerHTML=arr.map(x=>`<div class="bar-group"><strong style="font-size:10px">${x.hours?x.hours.toFixed(1):"0"}h</strong><div class="bar" style="height:${Math.max(3,x.hours/max*125)}px" title="${x.hours} hours"></div><small>${dateObj(x.date).toLocaleDateString("en",{weekday:"short"})}</small></div>`).join("");
+}
+function renderDashboard(){
+ $("dSubjects").textContent=data.subjects.length;
+ $("dHours").textContent=totalHours().toFixed(1)+"h";
+ $("dCompleted").textContent=data.tasks.filter(t=>t.done).length;
+ $("dPending").textContent=data.tasks.filter(t=>!t.done).length;
+ let hp=hoursFor(today())/data.goals.hours*100;
+ let tp=completedToday()/data.goals.tasks*100;
+ let progress=Math.min(100,Math.round(hp));
+ $("dailyPercent").textContent=progress+"%";
+ $("dailyBar").style.width=progress+"%";
+ $("dailyMessage").textContent=progress>=100?"Amazing! Your daily study goal is complete! 🎉": "Keep going! "+Math.max(0,data.goals.hours-hoursFor(today())).toFixed(1)+" study hours left for today's goal.";
+ let upcoming=data.schedules.filter(s=>s.date===today()).sort((a,b)=>a.start.localeCompare(b.start));
+ $("upcomingList").innerHTML=upcoming.length?upcoming.map(s=>`<div class="list-item"><div><strong>${escapeHTML(s.title)}</strong><small>${s.start} – ${s.end}</small></div><span class="badge">Today</span></div>`).join(""):'<p class="empty">No study sessions scheduled for today.</p>';
+ let pending=data.tasks.filter(t=>!t.done).sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")).slice(0,4);
+ $("dashboardTasks").innerHTML=pending.length?pending.map(t=>`<div class="list-item"><div><strong>${escapeHTML(t.title)}</strong><small>Due: ${t.deadline?fmt(t.deadline):"Not set"}</small></div><span class="badge ${t.priority.toLowerCase()}">${t.priority}</span></div>`).join(""):'<p class="empty">All caught up! 🎉</p>';
+ $("goalHoursText").textContent=hoursFor(today()).toFixed(1)+" / "+data.goals.hours+" hrs";
+ $("goalHoursBar").style.width=Math.min(100,hp)+"%";
+ $("goalTasksText").textContent=completedToday()+" / "+data.goals.tasks;
+ $("goalTasksBar").style.width=Math.min(100,tp)+"%";
+ $("goalMessage").textContent=hp>=100&&tp>=100?"🏆 All daily goals achieved!": "Every study session brings you closer to your goal.";
+ let w=weeklyData();renderChart("weeklyChart",w);
+ $("weeklyTotal").textContent=w.reduce((s,x)=>s+x.hours,0).toFixed(1)+"h";
+}
+function renderProgress(){
+ $("pHours").textContent=totalHours().toFixed(1)+"h";
+ $("pTasks").textContent=data.tasks.filter(t=>t.done).length;
+ $("pSubjects").textContent=data.subjects.length;
+ $("pToday").textContent=Math.min(100,Math.round(hoursFor(today())/data.goals.hours*100))+"%";
+ let all=data.tasks.length,done=data.tasks.filter(t=>t.done).length,percent=all?Math.round(done/all*100):0;
+ $("taskPercent").textContent=percent+"%";$("taskBar").style.width=percent+"%";
+ $("taskSummary").textContent=done+" completed out of "+all+" tasks";
+ renderChart("progressChart",weeklyData());
+}
+function renderAll(){
+ renderDashboard();renderSubjects();renderTasks();renderSchedule();renderNotes();renderProgress();
+ $("settingHours").value=data.goals.hours;$("settingTasks").value=data.goals.tasks;
+ $("darkToggle").checked=data.dark;
+}
+function saveGoals(){
+ let h=Number($("settingHours").value),t=Number($("settingTasks").value);
+ if(!Number.isInteger(h)||h<1||h>24||!Number.isInteger(t)||t<1){notify("Please enter valid daily goals.");return}
+ data.goals={hours:h,tasks:t};save();notify("Daily goals saved!");
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="study-planner-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function resetData(){
+ if(!confirm("Delete ALL subjects, tasks, schedules, notes and study records?"))return;
+ data={subjects:[],tasks:[],schedules:[],notes:[],logs:[],goals:{hours:3,tasks:3},dark:false,focus:0};
+ localStorage.removeItem("studentPlannerData");toggleTheme(false);save();
+}
+
+// Pomodoro timer
+let remaining=1500,interval=null,mode="Study",running=false;
+function displayTimer(){
+ $("timerDisplay").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+ $("timerMode").textContent=mode==="Study"?"Study Session":mode;
+}
+function setTimer(minutes,name,btn){
+ pauseTimer();mode=name;remaining=minutes*60;displayTimer();
+ document.querySelectorAll(".timer-options button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ $("timerStatus").textContent="Ready to "+(name==="Study"?"focus":"relax")+"?";
+}
+function startTimer(){
+ if(running)return;
+ running=true;$("timerStatus").textContent="Timer running... Stay focused!";
+ $("timerStart").textContent="▶ Running";
+ interval=setInterval(()=>{
+  remaining--;displayTimer();
+  if(remaining<=0){
+   clearInterval(interval);interval=null;running=false;$("timerStart").textContent="▶ Start";
+   if(mode==="Study"){
+    data.focus++;let log=data.logs.find(x=>x.date===today());
+    if(log)log.hours+=25/60;else data.logs.push({date:today(),hours:25/60});
+    save();$("focusCount").textContent=data.focus;
+   }
+   $("timerStatus").textContent="Session completed! 🎉";
+   if("Notification"in window&&Notification.permission==="granted")new Notification("Study Planner",{body:mode+" session completed!"});
+   else alert(mode+" session completed! 🎉");
+  }
+ },1000);
+}
+function pauseTimer(){
+ if(interval)clearInterval(interval);
+ interval=null;running=false;
+ $("timerStart").textContent="▶ Start";
+ $("timerStatus").textContent="Timer paused.";
+}
+function resetTimer(){
+ pauseTimer();remaining=mode==="Study"?1500:mode==="Short Break"?300:900;
+ displayTimer();$("timerStatus").textContent="Timer reset.";
+}
+if("Notification"in window&&Notification.permission==="default"){
+ // Ask for notification permission when the student chooses to enable it.
+}
+$("focusCount").textContent=data.focus||0;
+displayTimer();
+
+// Date and quote
+const quotes=[
+ ["The secret of getting ahead is getting started.","Mark Twain"],
+ ["Believe you can and you're halfway there.","Theodore Roosevelt"],
+ ["Great things are done by a series of small things brought together.","Vincent van Gogh"],
+ ["Success is the sum of small efforts repeated day in and day out.","Robert Collier"],
+ ["Don't watch the clock; do what it does. Keep going.","Sam Levenson"]
+];
+let q=quotes[new Date().getDate()%quotes.length];
+$("quoteText").textContent='"'+q[0]+'"';
+$("todayText").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("scheduleDate").value=today();
+document.body.classList.toggle("dark",data.dark);
+renderAll();
+</script>
+</body>
+</html>
